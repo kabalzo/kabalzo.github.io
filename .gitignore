@@ -1,6 +1,7 @@
 *.xlsx
 *.csv
 *.py
+!dev_server.py
 data.html
 config.json
 env.js

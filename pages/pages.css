@@ -1,5 +1,6 @@
 body {
 	background-color: black;
+	color: #ccc;
 	margin: 0;
 	padding: 0;
 	min-height: 100vh;
@@ -88,6 +89,13 @@ body {
 .container > h1 {
 	/* This targets h1 directly under container (not in options) */
 	height: 100px;
+}
+
+/* Page headings: calculator title and the table titles the stats/NickHub scripts render */
+body > h1,
+#results > h2 {
+	color: goldenrod;
+	text-align: center;
 }
 
 .table-container {
@@ -439,7 +447,7 @@ footer a:visited {
 
 .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, #4CAF50 0%, #45a049 50%, #66bb6a 100%);
+    background: linear-gradient(90deg, #b8860b 0%, #daa520 50%, #b8860b 100%);
     background-size: 200% 100%;
     animation: shimmer 2s infinite;
     display: flex;
@@ -453,7 +461,7 @@ footer a:visited {
     color: white;
     font-size: 16px;
     font-weight: bold;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     position: absolute;
     left: 50%;
     top: 50%;
@@ -480,55 +488,368 @@ footer a:visited {
 	justify-content: center;
 }
 
-.sort-toggle-btn, .random-movie-btn {
-    border: none;
+/* Shared dark-theme button (same look as the home page's back-to-top button).
+   Goldenrod = primary action; add .theme-btn-alt for burnt-orange secondary actions. */
+.theme-btn {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    color: goldenrod;
+    border: 2px solid goldenrod;
     padding: 10px 20px;
-    border-radius: 5px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
     font-weight: bold;
     transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.theme-btn-alt {
+    color: #CC6633;
+    border-color: #CC6633;
+}
+
+.theme-btn:hover {
+    background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+    color: #FFD700;
+    border-color: #FFD700;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+}
+
+.theme-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Stats page view buttons (top of the stats panel) */
+.movie-buttons {
+    padding: 8px 16px 18px;
+}
+
+.movie-buttons-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.movie-buttons-row + .movie-buttons-row {
+    margin-top: 12px;
+}
+
+.filter-btn {
+    padding: 9px 18px;
+    white-space: nowrap;
+    min-width: 140px;
+}
+
+.show-all-row {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+/* ===== Stats page table (rendered by stats_table.js) ===== */
+/* Framed panel: heading, view buttons and summary on top, then the table */
+.stats-panel {
+    max-width: 95%;
+    margin: 20px auto 30px;
+    overflow: hidden;
+    background: #141414;
+    border: 3px solid goldenrod;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 18px rgba(218, 165, 32, 0.12);
+}
+
+.stats-top {
+    background: #141414; /* opaque, so rows scrolling underneath don't show through */
+}
+
+.stats-title {
+    margin: 0;
+    padding: 16px 12px 6px;
+    color: goldenrod;
+    text-align: center;
+}
+
+.stats-intro {
+    padding: 20px 16px 4px;
+    border-top: 1px solid #333;
+}
+
+/* When the table doesn't fit (phones, small windows) it scrolls inside the frame instead */
+.stats-table-wrap {
+    max-height: 75vh;
+    overflow: auto;
+}
+
+/* Pinned mode, switched on by stats_table.js when the table fits the window's width and the
+   top block leaves enough room: heading, buttons and stats stick to the top of the window,
+   the column headers stick right below them, and scrolling the page moves only the rows. */
+.stats-panel.is-pinned {
+    overflow: visible;
+    overflow: clip; /* clips the rounded corners without breaking the sticky parts */
+}
+
+.stats-panel.is-pinned .stats-top {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+}
+
+.stats-panel.is-pinned .stats-table-wrap {
+    max-height: none;
+    overflow: visible;
+}
+
+.stats-panel.is-pinned .stats-table th {
+    top: var(--stats-top-height, 0px);
+}
+
+.stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid #333;
+}
+
+.stat-tile {
+    flex: 1 1 110px;
+    padding: 16px 10px 14px;
+    text-align: center;
+}
+
+.stat-tile + .stat-tile {
+    border-left: 1px solid #262626;
+}
+
+.stat-label {
+    color: goldenrod;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    margin-top: 4px;
+    color: #fff;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: separate; /* keeps borders on the sticky header */
+    border-spacing: 0;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 15px;
+    color: #ddd;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 0;
+    background: #2d2d2d;
+    border-bottom: 2px solid goldenrod;
+    white-space: nowrap;
+}
+
+.stats-sort-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    padding: 12px 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: goldenrod;
+    font: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.sort-toggle-btn {
-    background: #4CAF50;
-    color: white;
+.stats-sort-btn:hover {
+    color: #FFD700;
+    background-color: rgba(218, 165, 32, 0.1);
 }
 
-.sort-toggle-btn:hover {
-    background: #45a049;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+.stats-sort-btn:focus-visible {
+    outline: 2px solid #FFD700;
+    outline-offset: -2px;
 }
 
-.random-movie-btn {
-    background: #FF6B35;
-    color: white;
+.stats-sort-btn .fa {
+    font-size: 11px;
+    opacity: 0.35;
 }
 
-.random-movie-btn:hover {
-    background: #E55A30;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+.stats-table th[aria-sort] .stats-sort-btn {
+    color: #FFD700;
+    background-color: rgba(218, 165, 32, 0.12);
 }
 
-.sort-toggle-btn:active, .random-movie-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.stats-table th[aria-sort] .fa {
+    opacity: 1;
+}
+
+.stats-table td {
+    padding: 9px 8px;
+    text-align: center;
+    white-space: nowrap;
+    border-bottom: 1px solid #262626;
+}
+
+.stats-table tbody tr:nth-child(odd)  { background-color: #141414; }
+.stats-table tbody tr:nth-child(even) { background-color: #1b1b1b; }
+.stats-table tbody tr:hover           { background-color: #2a2412; }
+.stats-table tbody tr:last-child td   { border-bottom: none; }
+
+/* Title stays pinned on the left when the table scrolls sideways (phones) */
+.stats-table th.col-title,
+.stats-table td.col-title {
+    position: sticky;
+    left: 0;
+}
+
+.stats-table th.col-title { z-index: 3; }
+
+.stats-table th.col-title .stats-sort-btn {
+    justify-content: flex-start;
+}
+
+.stats-table td.col-title {
+    z-index: 1;
+    min-width: 170px;
+    max-width: 300px;
+    text-align: left;
+    white-space: normal;
+    color: #fff;
+    background-color: inherit; /* opaque, so scrolled cells don't show through */
+}
+
+.stats-table td.col-id,
+.stats-table td.col-year,
+.stats-table td.col-date {
+    color: #aaa;
+}
+
+.cell-empty {
+    color: #555;
+}
+
+.rank-badge {
+    font-weight: bold;
+    color: #aaa;
+}
+
+.rank-gold     { color: #ffd700; }
+.rank-silver   { color: #c0c0c0; }
+.rank-bronze   { color: #cd7f32; }
+.rank-worst-1  { color: #ff4444; }
+.rank-worst-2  { color: #ff6666; }
+.rank-worst-3  { color: #ff8888; }
+
+.rated-badge {
+    display: inline-block;
+    min-width: 34px;
+    padding: 2px 6px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: #ccc;
+}
+
+.pick-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid rgba(204, 102, 51, 0.5);
+    border-radius: 12px;
+    background-color: rgba(204, 102, 51, 0.15);
+    color: #CC6633;
+    font-weight: bold;
+}
+
+/* Average pill: same grade colors as the home page and the stats bar chart */
+.avg-pill {
+    display: inline-block;
+    min-width: 46px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.grade-godlike { background-color: #9400d3; color: #fff; }
+.grade-good    { background-color: #4CAF50; color: #111; }
+.grade-ok      { background-color: #FFC107; color: #111; }
+.grade-notgood { background-color: #F44336; color: #111; }
+.grade-ass     { background-color: #964B00; color: #fff; }
+
+@media (max-width: 600px) {
+    .stats-panel {
+        max-width: none;
+        margin: 0 6px 20px;
+        border-width: 2px;
+    }
+
+    .stats-table-wrap {
+        max-height: 70vh;
+    }
+
+    .stat-tile {
+        flex-basis: 30%;
+        padding: 10px 6px;
+    }
+
+    .stat-tile + .stat-tile {
+        border-left: none;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .stats-table {
+        font-size: 13px;
+    }
+
+    .stats-table td {
+        padding: 7px 8px;
+    }
+
+    .stats-sort-btn {
+        padding: 10px 8px;
+        font-size: 11px;
+    }
+
+    .stats-table td.col-title {
+        min-width: 130px;
+        max-width: 170px;
+    }
 }
 
 .sort-indicator {
-    color: #45a049;
+    color: #CC6633;
     font-size: 18px;
 	font-weight: bold;
 }
 
 .sort-indicator strong {
-    color: #333;
+    color: goldenrod;
 }
 
 /* Movie Popup Styles */
@@ -547,9 +868,10 @@ footer a:visited {
 }
 
 .movie-popup {
-    background: white;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border: 3px solid goldenrod;
     border-radius: 12px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(218, 165, 32, 0.25);
     max-width: 500px;
     width: 90%;
     max-height: 80vh;
@@ -559,15 +881,19 @@ footer a:visited {
 }
 
 .popup-header {
-    background: #4CAF50;
-    color: white;
-    padding: 20px;
-    border-radius: 12px 12px 0 0;
+    background: #333;
+    color: goldenrod;
+    border-bottom: 2px solid goldenrod;
+    padding: 20px 60px;
+    margin: 0; /* the error variant also matches the generic .error rule, which adds a margin */
+    border-radius: 9px 9px 0 0;
     text-align: center;
 }
 
 .popup-header.error {
-    background: #f44336;
+    background: #330000;
+    color: #ff6b6b;
+    border-bottom-color: #ff6b6b;
 }
 
 .popup-header h3 {
@@ -581,6 +907,7 @@ footer a:visited {
 
 .popup-body {
     padding: 25px;
+    color: #ccc;
 }
 
 .movie-info {
@@ -590,7 +917,7 @@ footer a:visited {
 .movie-field {
     margin-bottom: 12px;
     padding: 8px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #444;
 }
 
 .movie-field:last-child {
@@ -598,13 +925,13 @@ footer a:visited {
 }
 
 .movie-field strong {
-    color: #333;
+    color: #CC6633;
     display: inline-block;
     min-width: 100px;
 }
 
 .movie-field span {
-    color: #666;
+    color: #ccc;
 }
 
 .popup-actions {
@@ -612,33 +939,13 @@ footer a:visited {
     margin-top: 20px;
 }
 
-.btn-secondary {
-    background: #6c757d;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-secondary:hover {
-    background: #5a6268;
-    transform: translateY(-1px);
-}
-
 .popup-close {
     position: absolute;
     top: 15px;
     right: 15px;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(218, 165, 32, 0.15);
     border: none;
-    color: white;
+    color: goldenrod;
     width: 35px;
     height: 35px;
     border-radius: 50%;
@@ -651,7 +958,8 @@ footer a:visited {
 }
 
 .popup-close:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(218, 165, 32, 0.3);
+    color: #FFD700;
     transform: scale(1.1);
 }
 

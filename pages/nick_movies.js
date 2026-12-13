@@ -253,7 +253,7 @@ function showMoviePopup(data) {
         popupContent += `
                 </div>
                 <div class="popup-actions">
-                    <button onclick="pickRandomMovie()" class="btn-secondary">
+                    <button onclick="pickRandomMovie()" class="theme-btn">
                         <i class="fa fa-refresh"></i> Pick Another
                     </button>
                 </div>
@@ -335,11 +335,11 @@ function displayTable(result, tableName) {
 
     // Add control buttons
     html += '<div class="sort-controls">';
-    html += `<button onclick="toggleSort()" class="sort-toggle-btn">
+    html += `<button onclick="toggleSort()" class="theme-btn theme-btn-alt sort-toggle-btn">
                 Sort by ${currentSortMode === 'year' ? 'Watched Date' : 'Year'}
                 <i class="fa fa-sort"></i>
              </button>`;
-    html += `<button onclick="pickRandomMovie()" class="random-movie-btn">
+    html += `<button onclick="pickRandomMovie()" class="theme-btn random-movie-btn">
                 <i class="fa fa-random"></i> Pick Random Movie
              </button>`;
     //html += `<span class="sort-indicator">Currently sorted by: <strong>${currentSortMode === 'year' ? 'Release Year' : 'Watched Date'}</strong></span>`;

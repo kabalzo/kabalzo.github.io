@@ -8,24 +8,18 @@ const BUTTON_CONFIG = [
         row: 1,
         id: 'topMoviesBtn',
         text: '🏆 Show Top 25 Movies',
-        color: '#b8860b', // Dark goldenrod
-        hoverColor: '#daa520',
         onClick: 'loadTopMovies'
     },
     {
         row: 1,
         id: 'bottomMoviesBtn',
         text: '💩 Show Bottom 25 Movies',
-        color: '#8b4513', // Saddle brown
-        hoverColor: '#a0522d',
         onClick: 'loadBottomMovies'
     },
     {
         row: 1,
         id: 'nicPicksBtn',
         text: '✨ Nick Cage Movies',
-        color: '#2d3a4a',        
-        hoverColor: '#3d4a5a',  
         onClick: 'loadNicPicks'
     },
     // Row 2: Individual picker buttons
@@ -33,48 +27,36 @@ const BUTTON_CONFIG = [
         row: 2,
         id: 'drewPicksBtn',
         text: '🎬 Drew\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadDrewPicks'
     },
     {
         row: 2,
         id: 'tylerPicksBtn',
         text: '🎬 Tyler\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadTylerPicks'
     },
     {
         row: 2,
         id: 'trevorPicksBtn',
         text: '🎬 Trevor\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadTrevorPicks'
     },
     {
         row: 2,
         id: 'jordanPicksBtn',
         text: '🎬 Jordan\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadJordanPicks'
     },
     {
         row: 2,
         id: 'alexbPicksBtn',
         text: '🎬 AlexB\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadAlexBPicks'
     },
     {
         row: 2,
         id: 'colinPicksBtn',
         text: '🎬 Colin\'s Picks',
-        color: '#2d4a2d',
-        hoverColor: '#3d5a3d',
         onClick: 'loadColinPicks'
     }
 ];
@@ -151,71 +133,25 @@ function getAverageSQL(tableName, whereClause = '', orderBy = 'average DESC', li
     `;
 }
 
-// Function to create and add all buttons
-function createMovieButtons() {
-    // Remove any existing button containers
-    const existingContainer = document.getElementById('movieButtonsContainer');
-    if (existingContainer) {
-        existingContainer.remove();
-    }
-
-    // Create main container
+// Build the two rows of view buttons; each view places them at the top of its panel
+function buildMovieButtons() {
     const container = document.createElement('div');
-    container.id = 'movieButtonsContainer';
-    container.style.cssText = `
-        text-align: center;
-        margin: 30px 0;
-        padding: 20px;
-    `;
+    container.className = 'movie-buttons';
 
-    // Create row containers
-    const row1 = document.createElement('div');
-    row1.id = 'buttonRow1';
-    row1.style.cssText = `
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 20px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    `;
-
-    const row2 = document.createElement('div');
-    row2.id = 'buttonRow2';
-    row2.style.cssText = `
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-    `;
-
-    // Create buttons for each row
-    BUTTON_CONFIG.forEach(config => {
-        const button = createButton(config);
-        if (config.row === 1) {
-            row1.appendChild(button);
-        } else {
-            row2.appendChild(button);
-        }
+    [1, 2].forEach(rowNumber => {
+        const row = document.createElement('div');
+        row.className = 'movie-buttons-row';
+        BUTTON_CONFIG
+            .filter(config => config.row === rowNumber)
+            .forEach(config => row.appendChild(createButton(config)));
+        container.appendChild(row);
     });
 
-    // Add rows to container
-    container.appendChild(row1);
-    container.appendChild(row2);
-
-    // Insert container before the results div
-    const resultsDiv = document.getElementById('results');
-    if (resultsDiv) {
-        resultsDiv.parentNode.insertBefore(container, resultsDiv);
-    } else {
-        // Fallback: add to container div
-        const containerDiv = document.querySelector('.container');
-        if (containerDiv) {
-            containerDiv.insertBefore(container, containerDiv.firstChild);
-        }
-    }
+    return container;
 }
+
+const SHOW_ALL_BUTTON_HTML =
+    '<div class="show-all-row"><button onclick="loadTable()" class="theme-btn theme-btn-alt">Show All Movies</button></div>';
 
 // Function to create individual button
 function createButton(config) {
@@ -223,35 +159,12 @@ function createButton(config) {
     button.id = config.id;
     button.innerHTML = config.text;
     
-    // Base styles
-    button.style.cssText = `
-        background-color: ${config.color};
-        color: white;
-        border: 1px solid ${config.hoverColor};
-        padding: 12px 20px;
-        cursor: pointer;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: bold;
-        transition: all 0.3s ease;
-        white-space: nowrap;
-        min-width: 140px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-    `;
-    
-    // Hover effects
-    button.onmouseover = () => {
-        button.style.backgroundColor = config.hoverColor;
-        button.style.transform = 'translateY(-2px)';
-        button.style.boxShadow = '0 4px 8px rgba(0,0,0,0.4)';
-    };
-    
-    button.onmouseout = () => {
-        button.style.backgroundColor = config.color;
-        button.style.transform = 'translateY(0)';
-        button.style.boxShadow = '0 2px 4px rgba(0,0,0,0.3)';
-    };
-    
+    // Styling and hover live in pages.css: row 1 uses the goldenrod
+    // primary style, the per-person row the burnt-orange secondary style
+    button.className = config.row === 1
+        ? 'theme-btn filter-btn'
+        : 'theme-btn theme-btn-alt filter-btn';
+
     // Click handler
     button.onclick = () => {
         // Call the appropriate function based on onClick property
@@ -300,83 +213,14 @@ async function loadTopMovies() {
 }
 
 function displayTopMoviesTable(result, tableName) {
-    const { columns, values } = result;
-    
-    let html = `<h2>🏆 Top 25 Movies by Average Rating</h2>`;
-    html += `<p style="color: #ccc; text-align: center; margin-bottom: 20px;">Showing highest rated movies from ${tableName}</p>`;
-
-    // Add summary statistics
-    if (values.length > 0) {
-        const averages = values.map(row => row[row.length - 1]).filter(avg => avg !== null);
-        if (averages.length > 0) {
-            const highestRating = Math.max(...averages);
-            const lowestRating = Math.min(...averages);
-            const overallAverage = (averages.reduce((sum, avg) => sum + avg, 0) / averages.length).toFixed(2);
-            const medianRating = calculateMedian(averages);
-            
-            html += '<div style="text-align: center; margin: 20px; color: #ccc; background-color: #333; padding: 15px; border-radius: 5px;">';
-            html += '<h3 style="margin-top: 0; color: white;">📊 Top 25 Movie Statistics</h3>';
-            html += `<p><strong>Total Movies:</strong> ${values.length}</p>`;
-            html += `<p><strong>Highest Rating:</strong> ${highestRating}</p>`;
-            html += `<p><strong>Lowest Rating:</strong> ${lowestRating}</p>`;
-            html += `<p><strong>Average Rating:</strong> ${overallAverage}</p>`;
-            html += `<p><strong>Median Rating:</strong> ${medianRating}</p>`;
-            html += '</div>';
-        }
-    }
-
-    html += '<div class="table-container">';
-    html += '<table>';
-    
-    // Headers with rank column
-    html += '<thead><tr>';
-    html += '<th>Rank</th>'; // Add rank column
-    columns.forEach(col => {
-        if (col !== 'id') { // Hide ID column
-            html += `<th>${col}</th>`;
-        }
+    renderStatsView(document.getElementById('results'), result, {
+        title: '🏆 Top 25 Movies by Average Rating',
+        controls: buildMovieButtons(),
+        summary: true,
+        rankStyle: 'best',
+        hideColumns: ['id'],
+        footerHtml: SHOW_ALL_BUTTON_HTML
     });
-    html += '</tr></thead>';
-    
-    // Data rows with ranking
-    html += '<tbody>';
-    values.forEach((row, index) => {
-        html += '<tr>';
-        
-        // Add rank column (1-25)
-        const rank = index + 1;
-        let rankClass = '';
-        if (rank === 1) rankClass = 'style="color: #ffd700; font-weight: bold;"'; // Gold
-        else if (rank === 2) rankClass = 'style="color: #c0c0c0; font-weight: bold;"'; // Silver
-        else if (rank === 3) rankClass = 'style="color: #cd7f32; font-weight: bold;"'; // Bronze
-        
-        html += `<td ${rankClass}>${rank}</td>`;
-        
-        // Add regular columns
-        row.forEach((cell, cellIndex) => {
-            if (columns[cellIndex] !== 'id') { // Hide ID column
-                const displayValue = cell !== null ? cell : '<em>NULL</em>';
-                // Highlight the pick column to show values
-                if (columns[cellIndex] === 'pick') {
-                    html += `<td style="background-color: #2d4a2d; color: #90ee90; font-weight: bold;">${displayValue}</td>`;
-                } else {
-                    html += `<td>${displayValue}</td>`;
-                }
-            }
-        });
-        html += '</tr>';
-    });
-    html += '</tbody>';
-    
-    html += '</table>';
-    html += '</div>';
-    
-    // Add button to return to full table
-    html += '<div style="text-align: center; margin-top: 20px;">';
-    html += '<button onclick="loadTable()" style="background-color: #444; color: white; border: 1px solid #666; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-size: 16px;">Show All Movies</button>';
-    html += '</div>';
-    
-    document.getElementById('results').innerHTML = html;
 }
 
 // =====================================
@@ -414,83 +258,14 @@ async function loadBottomMovies() {
 }
 
 function displayBottomMoviesTable(result, tableName) {
-    const { columns, values } = result;
-    
-    let html = `<h2>💩 Bottom 25 Movies by Average Rating</h2>`;
-    html += `<p style="color: #ccc; text-align: center; margin-bottom: 20px;">Showing lowest rated movies from ${tableName}</p>`;
-
-    // Add summary statistics
-    if (values.length > 0) {
-        const averages = values.map(row => row[row.length - 1]).filter(avg => avg !== null);
-        if (averages.length > 0) {
-            const highestRating = Math.max(...averages);
-            const lowestRating = Math.min(...averages);
-            const overallAverage = (averages.reduce((sum, avg) => sum + avg, 0) / averages.length).toFixed(2);
-            const medianRating = calculateMedian(averages);
-            
-            html += '<div style="text-align: center; margin: 20px; color: #ccc; background-color: #333; padding: 15px; border-radius: 5px;">';
-            html += '<h3 style="margin-top: 0; color: white;">📊 Bottom 25 Movie Statistics</h3>';
-            html += `<p><strong>Total Movies:</strong> ${values.length}</p>`;
-            html += `<p><strong>Highest Rating:</strong> ${highestRating}</p>`;
-            html += `<p><strong>Lowest Rating:</strong> ${lowestRating}</p>`;
-            html += `<p><strong>Average Rating:</strong> ${overallAverage}</p>`;
-            html += `<p><strong>Median Rating:</strong> ${medianRating}</p>`;
-            html += '</div>';
-        }
-    }
-
-    html += '<div class="table-container">';
-    html += '<table>';
-    
-    // Headers with rank column
-    html += '<thead><tr>';
-    html += '<th>Rank</th>'; // Add rank column
-    columns.forEach(col => {
-        if (col !== 'id') { // Hide ID column
-            html += `<th>${col}</th>`;
-        }
+    renderStatsView(document.getElementById('results'), result, {
+        title: '💩 Bottom 25 Movies by Average Rating',
+        controls: buildMovieButtons(),
+        summary: true,
+        rankStyle: 'worst',
+        hideColumns: ['id'],
+        footerHtml: SHOW_ALL_BUTTON_HTML
     });
-    html += '</tr></thead>';
-    
-    // Data rows with ranking (1 = worst, 25 = 25th worst)
-    html += '<tbody>';
-    values.forEach((row, index) => {
-        html += '<tr>';
-        
-        // Add rank column (1-25, where 1 is the worst)
-        const rank = index + 1;
-        let rankClass = '';
-        if (rank === 1) rankClass = 'style="color: #ff4444; font-weight: bold;"'; // Red for worst
-        else if (rank === 2) rankClass = 'style="color: #ff6666; font-weight: bold;"'; // Lighter red
-        else if (rank === 3) rankClass = 'style="color: #ff8888; font-weight: bold;"'; // Even lighter red
-        
-        html += `<td ${rankClass}>${rank}</td>`;
-        
-        // Add regular columns
-        row.forEach((cell, cellIndex) => {
-            if (columns[cellIndex] !== 'id') { // Hide ID column
-                const displayValue = cell !== null ? cell : '<em>NULL</em>';
-                // Highlight the pick column to show values
-                if (columns[cellIndex] === 'pick') {
-                    html += `<td style="background-color: #2d4a2d; color: #90ee90; font-weight: bold;">${displayValue}</td>`;
-                } else {
-                    html += `<td>${displayValue}</td>`;
-                }
-            }
-        });
-        html += '</tr>';
-    });
-    html += '</tbody>';
-    
-    html += '</table>';
-    html += '</div>';
-    
-    // Add button to return to full table
-    html += '<div style="text-align: center; margin-top: 20px;">';
-    html += '<button onclick="loadTable()" style="background-color: #444; color: white; border: 1px solid #666; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-size: 16px;">Show All Movies</button>';
-    html += '</div>';
-    
-    document.getElementById('results').innerHTML = html;
 }
 
 // =====================================
@@ -528,83 +303,14 @@ async function loadNicPicks() {
 }
 
 function displayNicPicksTable(result, tableName) {
-    const { columns, values } = result;
-    
-    let html = `<h2>✨ Nick's Movie Picks</h2>`;
-    html += `<p style="color: #ccc; text-align: center; margin-bottom: 20px;">Nicolas Cage movies (${values.length} movies) - sorted by average rating</p>`;
-
-    // Add summary statistics
-    if (values.length > 0) {
-        const averages = values.map(row => row[row.length - 1]).filter(avg => avg !== null);
-        if (averages.length > 0) {
-            const highestRating = Math.max(...averages);
-            const lowestRating = Math.min(...averages);
-            const overallAverage = (averages.reduce((sum, avg) => sum + avg, 0) / averages.length).toFixed(2);
-            const medianRating = calculateMedian(averages);
-            
-            html += '<div style="text-align: center; margin: 20px; color: #ccc; background-color: #333; padding: 15px; border-radius: 5px;">';
-            html += '<h3 style="margin-top: 0; color: white;">📊 Nicolas Cage Movie Statistics</h3>';
-            html += `<p><strong>Total Movies:</strong> ${values.length}</p>`;
-            html += `<p><strong>Highest Rating:</strong> ${highestRating}</p>`;
-            html += `<p><strong>Lowest Rating:</strong> ${lowestRating}</p>`;
-            html += `<p><strong>Average Rating:</strong> ${overallAverage}</p>`;
-            html += `<p><strong>Median Rating:</strong> ${medianRating}</p>`;
-            html += '</div>';
-        }
-    }
-
-    html += '<div class="table-container">';
-    html += '<table>';
-    
-    // Headers with rank column
-    html += '<thead><tr>';
-    html += '<th>Rank</th>'; // Add rank column
-    columns.forEach(col => {
-        if (col !== 'id') { // Hide ID column
-            html += `<th>${col}</th>`;
-        }
+    renderStatsView(document.getElementById('results'), result, {
+        title: '✨ Nick\'s Movie Picks',
+        controls: buildMovieButtons(),
+        summary: true,
+        rankStyle: 'best',
+        hideColumns: ['id'],
+        footerHtml: SHOW_ALL_BUTTON_HTML
     });
-    html += '</tr></thead>';
-    
-    // Data rows with ranking
-    html += '<tbody>';
-    values.forEach((row, index) => {
-        html += '<tr>';
-        
-        // Add rank column
-        const rank = index + 1;
-        let rankClass = '';
-        if (rank === 1) rankClass = 'style="color: #ffd700; font-weight: bold;"'; // Gold for best Nic pick
-        else if (rank === 2) rankClass = 'style="color: #c0c0c0; font-weight: bold;"'; // Silver
-        else if (rank === 3) rankClass = 'style="color: #cd7f32; font-weight: bold;"'; // Bronze
-        
-        html += `<td ${rankClass}>${rank}</td>`;
-        
-        // Add regular columns
-        row.forEach((cell, cellIndex) => {
-            if (columns[cellIndex] !== 'id') { // Hide ID column
-                const displayValue = cell !== null ? cell : '<em>NULL</em>';
-                // Highlight the pick column to show values
-                if (columns[cellIndex] === 'pick') {
-                    html += `<td style="background-color: #2d4a2d; color: #90ee90; font-weight: bold;">${displayValue}</td>`;
-                } else {
-                    html += `<td>${displayValue}</td>`;
-                }
-            }
-        });
-        html += '</tr>';
-    });
-    html += '</tbody>';
-    
-    html += '</table>';
-    html += '</div>';
-    
-    // Add button to return to full table
-    html += '<div style="text-align: center; margin-top: 20px;">';
-    html += '<button onclick="loadTable()" style="background-color: #444; color: white; border: 1px solid #666; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-size: 16px;">Show All Movies</button>';
-    html += '</div>';
-    
-    document.getElementById('results').innerHTML = html;
 }
 
 // Individual picker functions (you'll need to implement these based on your existing code)
@@ -674,9 +380,9 @@ async function loadPersonPicks(personName, title, subtitle) {
 // Fixed displayPersonPicksTable function with smaller stats container
 function displayPersonPicksTable(personName, result, title, subtitle, nicMoviesCount = 0) {
     const { columns, values } = result;
-    
-    let html = `<h2>${title}</h2>`;
-    html += `<p style="color: #ccc; text-align: center; margin-bottom: 20px;">${subtitle} (${values.length} movies) - sorted by average rating</p>`;
+
+    // Subtitle, stats and chart sit between the pinned heading/buttons and the table
+    let html = `<p style="color: #ccc; text-align: center; margin: 0 0 20px;">${subtitle} (${values.length} movies) - sorted by average rating</p>`;
     
     // Add summary statistics and bar graph side by side
     if (values.length > 0) {
@@ -784,75 +490,12 @@ function displayPersonPicksTable(personName, result, title, subtitle, nicMoviesC
         }
     }
 
-    // NOW add the table container
-    html += '<div class="table-container">';
-    html += '<table>';
-    
-    // Headers with rank column
-    html += '<thead><tr>';
-    html += '<th>Rank</th>';
-    columns.forEach(col => {
-        if (col !== 'id') {
-            html += `<th>${col}</th>`;
-        }
+    renderStatsView(document.getElementById('results'), result, {
+        title,
+        controls: buildMovieButtons(),
+        introHtml: html,
+        rankStyle: 'best',
+        hideColumns: ['id'],
+        footerHtml: SHOW_ALL_BUTTON_HTML
     });
-    html += '</tr></thead>';
-    
-    // Data rows with ranking
-    html += '<tbody>';
-    values.forEach((row, index) => {
-        html += '<tr>';
-        
-        // Add rank column
-        const rank = index + 1;
-        let rankClass = '';
-        if (rank === 1) rankClass = 'style="color: #ffd700; font-weight: bold;"';
-        else if (rank === 2) rankClass = 'style="color: #c0c0c0; font-weight: bold;"';
-        else if (rank === 3) rankClass = 'style="color: #cd7f32; font-weight: bold;"';
-        
-        html += `<td ${rankClass}>${rank}</td>`;
-        
-        // Add regular columns
-        row.forEach((cell, cellIndex) => {
-            if (columns[cellIndex] !== 'id') {
-                const displayValue = cell !== null ? cell : '<em>NULL</em>';
-                if (columns[cellIndex] === 'pick') {
-                    html += `<td style="background-color: #2d4a2d; color: #90ee90; font-weight: bold;">${displayValue}</td>`;
-                } else {
-                 html += `<td>${displayValue}</td>`;
-                }
-            }
-        });
-        html += '</tr>';
-    });
-    html += '</tbody>';
-    html += '</table>';
-    html += '</div>'; // Close table-container
-    
-    // Add button to return to full table
-    html += '<div style="text-align: center; margin-top: 20px;">';
-    html += '<button onclick="loadTable()" style="background-color: #444; color: white; border: 1px solid #666; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-size: 16px;">Show All Movies</button>';
-    html += '</div>';
-    
-    document.getElementById('results').innerHTML = html;
 }
-
-// Initialize buttons when page loads
-window.addEventListener('DOMContentLoaded', function() {
-    // Wait a bit for other scripts to load
-    setTimeout(() => {
-        createMovieButtons();
-    }, 500);
-});
-
-// Also handle the old window.onload approach for compatibility
-const originalWindowOnLoad = window.onload;
-window.onload = function() {
-    if (originalWindowOnLoad) {
-        originalWindowOnLoad();
-    }
-    
-    setTimeout(() => {
-        createMovieButtons();
-    }, 600);
-};

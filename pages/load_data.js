@@ -102,18 +102,6 @@ async function loadDatabase(dbPath) {
     }
 }
 
-// Helper function to calculate median
-function calculateMedian(numbers) {
-    const sorted = numbers.slice().sort((a, b) => a - b);
-    const middle = Math.floor(sorted.length / 2);
-    
-    if (sorted.length % 2 === 0) {
-        return ((sorted[middle - 1] + sorted[middle]) / 2).toFixed(2);
-    } else {
-        return sorted[middle].toFixed(2);
-    }
-}
-
 async function loadTable() {
     const dbPath = DEFAULT_DB_PATH;
     const tableName = DEFAULT_TABLE;
@@ -197,56 +185,12 @@ async function loadTable() {
 }
 
 function displayTable(result, tableName) {
-    const { columns, values } = result;
-    
-    let html = `<h2>Table: ${tableName} (${values.length} rows)</h2>`;
-
-    // Add summary statistics
-    if (values.length > 0) {
-        const averages = values.map(row => row[row.length - 1]).filter(avg => avg !== null);
-        if (averages.length > 0) {
-            const highestRating = Math.max(...averages);
-            const lowestRating = Math.min(...averages);
-            const overallAverage = (averages.reduce((sum, avg) => sum + avg, 0) / averages.length).toFixed(2);
-            const medianRating = calculateMedian(averages);
-            
-            html += '<div style="text-align: center; margin: 20px; color: #ccc; background-color: #333; padding: 15px; border-radius: 5px;">';
-            html += '<h3 style="margin-top: 0; color: white;">📊 All Movie Statistics</h3>';
-            html += `<p><strong>Total Movies:</strong> ${values.length}</p>`;
-            html += `<p><strong>Highest Rating:</strong> ${highestRating}</p>`;
-            html += `<p><strong>Lowest Rating:</strong> ${lowestRating}</p>`;
-            html += `<p><strong>Average Rating:</strong> ${overallAverage}</p>`;
-            html += `<p><strong>Median Rating:</strong> ${medianRating}</p>`;
-            html += '</div>';
-        }
-    }
-
-    html += '<div class="table-container">';
-    html += '<table>';
-    
-    // Headers
-    html += '<thead><tr>';
-    columns.forEach(col => {
-        html += `<th>${col}</th>`;
+    renderStatsView(document.getElementById('results'), result, {
+        title: '🎬 All Movies',
+        controls: buildMovieButtons(), // from movie_buttons.js
+        summary: true,
+        initialSort: { key: 'id', dir: 'asc' } // watch order
     });
-    html += '</tr></thead>';
-    
-    // Data rows
-    html += '<tbody>';
-    values.forEach(row => {
-        html += '<tr>';
-        row.forEach(cell => {
-            const displayValue = cell !== null ? cell : '<em>NULL</em>';
-            html += `<td>${displayValue}</td>`;
-        });
-        html += '</tr>';
-    });
-    html += '</tbody>';
-    
-    html += '</table>';
-    html += '</div>';
-    
-    document.getElementById('results').innerHTML = html;
 }
 
 // Wait for both the page and SQL.js to be ready
